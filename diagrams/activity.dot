@@ -1,0 +1,40 @@
+digraph activity {
+  graph [rankdir=TB, fontname="Helvetica", dpi=220, nodesep=0.5, ranksep=0.42, label="Практическая работа №15. Activity-диаграмма NotificationService.notify (вариант 3)", labelloc=t, fontsize=18];
+  node  [fontname="Helvetica", fontsize=13, style="rounded,filled", fillcolor="#EEF3FB", color="#3b5b92", shape=box];
+  edge  [fontname="Helvetica", fontsize=12];
+
+  start [label="Начало", shape=circle, style=filled, fillcolor="#222222", fontcolor=white, width=0.6];
+  n1 [label="Получить NotificationRequest", shape=parallelogram, style=filled];
+  n2 [label="Проверить общие данные запроса:\ntype ≠ null, recipient не пустой, message не пустой", fillcolor="#E3F4E1", color="#2e7d32"];
+  e0 [label="Вернуть ошибку запроса\nNotificationResult(false, «invalid request: …»)", fillcolor="#FBE3E3", color="#b71c1c"];
+  n3 [label="Выбрать NotificationChannel\n(factory.get(type))"];
+  n4 [label="Канал поддерживает адресата?\n(channel.supports)", shape=diamond, style=filled, fillcolor="#FFF6D6", color="#b08900"];
+  n7 [label="Вернуть ошибку валидации\nNotificationResult(false, «invalid recipient»)", fillcolor="#FBE3E3", color="#b71c1c"];
+  n5 [label="Отправить через общий интерфейс\n(channel.send)"];
+  v1 [label="Отправка успешна\nили тип канала не EMAIL?", shape=diamond, style=filled, fillcolor="#FFF6D6", color="#b08900"];
+  v2 [label="Часть А: один повтор через INTERNAL\n(factory.get(INTERNAL), supports, send)", fillcolor="#E3F4E1", color="#2e7d32"];
+  v3 [label="Резервная отправка успешна?", shape=diamond, style=filled, fillcolor="#FFF6D6", color="#b08900"];
+  v4 [label="Итог: success=true,\ndetails с меткой fallback:EMAIL->INTERNAL", fillcolor="#E3F4E1", color="#2e7d32"];
+  v5 [label="Итог: success=false,\ndetails с меткой fallback:EMAIL->INTERNAL failed", fillcolor="#FBE3E3", color="#b71c1c"];
+  n6 [label="Зафиксировать NotificationResult", shape=parallelogram, style=filled];
+  end [label="Завершение", shape=doublecircle, style=filled, fillcolor="#222222", fontcolor=white, width=1.1];
+  partB [label="Часть Б (SelfCheck):\naddFallbackCount(NotificationResult r)\nпо метке в details → 0 или 1", style="rounded,dashed,filled", fillcolor="#E3F4E1", color="#2e7d32"];
+
+  start -> n1 -> n2;
+  n2 -> e0 [label="нарушено"];
+  e0 -> end;
+  n2 -> n3 [label="ок"];
+  n3 -> n4;
+  n4 -> n7 [label="нет"];
+  n7 -> end;
+  n4 -> n5 [label="да"];
+  n5 -> v1;
+  v1 -> n6 [label="да"];
+  v1 -> v2 [label="нет"];
+  v2 -> v3;
+  v3 -> v4 [label="да"];
+  v3 -> v5 [label="нет"];
+  v4 -> n6; v5 -> n6;
+  n6 -> end;
+  n6 -> partB [style=dashed, arrowhead=open, label="анализ результата"];
+}

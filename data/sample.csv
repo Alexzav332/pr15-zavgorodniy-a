@@ -1,0 +1,22 @@
+type;recipient;message
+# === Корректные записи ===
+EMAIL;user@example.com;Meeting moved
+SMS;+79990000000;Code 1234
+INTERNAL;u-100;Task updated
+# === Ошибка: e-mail без @ (R2) ===
+EMAIL;user;Bad email without at
+# === Ошибка: телефон без + (R2) ===
+SMS;89990000000;Bad phone without plus
+# === Ошибка: пустой recipient (R2) ===
+INTERNAL;;Empty recipient
+# === Ошибка: пустое сообщение (R2) ===
+EMAIL;admin@example.com;
+# === Корректная запись после ошибок (продолжение обработки) ===
+EMAIL;boss@example.com;System notification
+# === Вариант 3: резервный канал EMAIL -> INTERNAL ===
+# при запуске с email-down следующая строка доставляется через INTERNAL (fallback), иначе через EMAIL
+EMAIL;fallback@example.com;Fallback demo
+# некорректный e-mail не повторяется через резервный канал (ошибка валидации, а не сбой отправки)
+EMAIL;no-at-sign;Invalid email is not retried
+# сбой EMAIL не влияет на другие каналы
+INTERNAL;u-200;Internal is not a fallback source

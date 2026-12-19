@@ -1,0 +1,31 @@
+digraph classes {
+  graph [rankdir=TB, fontname="Helvetica", dpi=220, nodesep=0.5, ranksep=0.9, label="Практическая работа №15. Диаграмма классов (вариант 3)", labelloc=t, fontsize=18];
+  node  [fontname="Helvetica", fontsize=12, shape=record, style=filled, fillcolor="#EEF3FB", color="#3b5b92"];
+  edge  [fontname="Helvetica", fontsize=12];
+
+  Iface [label="{«interface»\nNotificationChannel||+ supports(r : NotificationRequest) : boolean\l+ send(r : NotificationRequest) : NotificationResult\l}"];
+  Email [label="{EmailChannel||+ supports(r) : boolean\l+ send(r) : NotificationResult\l}"];
+  Sms [label="{SmsChannel||+ supports(r) : boolean\l+ send(r) : NotificationResult\l}"];
+  Internal [label="{InternalChannel||+ supports(r) : boolean\l+ send(r) : NotificationResult\l}"];
+  Factory [label="{ChannelFactory||+ get(t : ChannelType) : NotificationChannel\l}"];
+  Service [label="{NotificationService|+ FALLBACK_MARK : String\l- factory : ChannelFactory\l|+ notify(r : NotificationRequest) : NotificationResult\l- retryViaFallback(original, primary) : NotificationResult  «вар. 3, А»\l}", fillcolor="#E3F4E1", color="#2e7d32"];
+  Req [label="{«record»\nNotificationRequest|type : ChannelType\lrecipient : String\lmessage : String\l}"];
+  Res [label="{«record»\nNotificationResult|success : boolean\ldetails : String\l}"];
+  Type [label="{«enum»\nChannelType|EMAIL\lSMS\lINTERNAL\l}"];
+  Self [label="{SelfCheck||+ main(args) : void\l~ addFallbackCount(r : NotificationResult) : int  «вар. 3, Б»\l~ StubChannel, FakeFactory (тестовые двойники)\l}", fillcolor="#E3F4E1", color="#2e7d32"];
+  Runner [label="{CsvRunner||+ run(file : Path) : Result\l}"];
+  Main [label="{Main||+ main(args : String[]) : void\l}"];
+
+  Email -> Iface [arrowhead=empty, style=dashed];
+  Sms -> Iface [arrowhead=empty, style=dashed];
+  Internal -> Iface [arrowhead=empty, style=dashed];
+  Service -> Factory [arrowtail=odiamond, dir=back, arrowhead=none, label="DI через конструктор"];
+  Factory -> Iface [style=dashed, arrowhead=open, label="создаёт"];
+  Service -> Iface [style=dashed, arrowhead=open, label="использует"];
+  Service -> Req [style=dashed, arrowhead=open];
+  Service -> Res [style=dashed, arrowhead=open];
+  Req -> Type [arrowhead=open];
+  Runner -> Service [style=dashed, arrowhead=open];
+  Main -> Runner [style=dashed, arrowhead=open];
+  Self -> Service [style=dashed, arrowhead=open, label="проверяет"];
+}
